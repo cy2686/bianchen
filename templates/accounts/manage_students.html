@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}学生管理{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h2>学生管理</h2>
+        <a href="{% url 'create_user' %}" class="btn btn-primary">➕ 添加学生</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if students %}
+        <div class="user-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>用户名</th>
+                        <th>姓名</th>
+                        <th>学号</th>
+                        <th>专业</th>
+                        <th>邮箱</th>
+                        <th>注册时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td>{{ student.username }}</td>
+                            <td>{{ student.last_name|default:"" }}{{ student.first_name|default:"" }}</td>
+                            <td>{{ student.student_id|default:"未设置" }}</td>
+                            <td>{{ student.major|default:"未设置" }}</td>
+                            <td>{{ student.email|default:"未设置" }}</td>
+                            <td>{{ student.date_joined|date:"Y-m-d" }}</td>
+                            <td>
+                                <a href="{% url 'edit_user' student.id %}" class="btn-sm">编辑</a>
+                                <a href="{% url 'delete_user' student.id %}" class="btn-sm btn-danger" onclick="return confirm('确定要删除用户 {{ student.username }} 吗？')">删除</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="no-content">
+            <p>暂无学生用户</p>
+        </div>
+    {% endif %}
+
+    <div class="back-link">
+        <a href="{% url 'admin_dashboard' %}" class="btn">返回管理后台</a>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .page-header h2 {
+        margin: 0;
+    }
+
+    .user-table {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #333;
+    }
+
+    tr:hover {
+        background: #f8f9fa;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 4px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-primary {
+        background: #4CAF50;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #43A047;
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+        background: #2196F3;
+        color: white;
+        border-radius: 4px;
+        text-decoration: none;
+        margin-right: 5px;
+    }
+
+    .btn-sm:hover {
+        background: #1976D2;
+    }
+
+    .btn-sm.btn-danger {
+        background: #f44336;
+    }
+
+    .btn-sm.btn-danger:hover {
+        background: #d32f2f;
+    }
+
+    .no-content {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .back-link {
+        margin-top: 30px;
+    }
+
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+    }
+
+    .alert.success {
+        background: #e8f5e9;
+        color: #4CAF50;
+    }
+
+    .alert.error {
+        background: #ffebee;
+        color: #f44336;
+    }
+</style>
+{% endblock %}

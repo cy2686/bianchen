@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ point.title }} - 知识点学习{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'student_dashboard' %}">首页</a>
+    <span>→</span>
+    <a href="{% url 'main_languages' %}">编程语言</a>
+    <span>→</span>
+    <a href="{% url 'knowledge_points' point.language.id %}">{{ point.language.name }}</a>
+    <span>→</span>
+    <span class="current">{{ point.title }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="knowledge-detail">
+    <div class="knowledge-header">
+        <h1 class="knowledge-title">{{ point.title }}</h1>
+        <div class="knowledge-status">
+            <span class="difficulty-indicator">难度：{{ point.difficulty }}级</span>
+            {% if not progress.completed %}
+                <a href="{% url 'mark_completed' point.id %}" class="btn complete-btn">标记为已完成</a>
+            {% else %}
+                <span class="completed-badge">已完成</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="knowledge-tabs">
+        <a href="?tab=text" class="tab-btn {% if current_tab == 'text' %}active{% endif %}">📖 文字介绍</a>
+        <a href="?tab=video" class="tab-btn {% if current_tab == 'video' %}active{% endif %}">🎬 视频讲解</a>
+    </div>
+
+    {% if current_tab == 'video' %}
+    <div class="tab-panel" id="tab-video">
+        {% if video_embed_url %}
+        <div class="video-container">
+            <iframe 
+                src="{{ video_embed_url }}"
+                frameborder="0" 
+                allowfullscreen="allowfullscreen"
+                class="knowledge-video"
+            ></iframe>
+            <div class="video-status">
+                <span class="video-tip">🎬 视频播放完成后</span>
+                <a href="{% url 'mark_completed' point.id %}" class="btn-confirm-video">✅ 确认已看完</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="no-video">
+            <div class="no-video-icon">🎥</div>
+            <p class="no-video-text">该知识点暂无视频</p>
+            <p class="no-video-tip">请先学习文字介绍内容</p>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="tab-panel" id="tab-text">
+        <div class="text-content">
+            <div class="content-body">
+                {{ point.content|safe }}
+            </div>
+        </div>
+
+        {% if point.example_code %}
+        <div class="code-sample">
+            <h3 class="section-title">示例代码</h3>
+            <pre><code class="language-{{ point.language.name|lower }}">{{ point.example_code }}</code></pre>
+        </div>
+        {% endif %}
+
+        <div class="practice-link">
+            <h3 class="section-title">相关练习</h3>
+            <p>通过实际练习巩固本知识点：</p>
+            <a href="{% url 'question_list' %}?language_id={{ point.language.id }}" class="btn practice-btn">
+                前往{{ point.language.name }}练习题
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="navigation-links">
+        {% if prev_point %}
+            <a href="{% url 'knowledge_detail' prev_point.id %}?tab={{ current_tab }}" class="btn nav-btn prev-btn">上一个知识点</a>
+        {% endif %}
+        {% if next_point %}
+            <a href="{% url 'knowledge_detail' next_point.id %}?tab={{ current_tab }}" class="btn nav-btn next-btn">下一个知识点</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/highlight.pack.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    hljs.highlightAll();
+});
+</script>
+{% endblock %}
+
+<style>
+.knowledge-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 0;
+}
+
+.knowledge-tabs .tab-btn {
+    padding: 12px 24px;
+    background: none;
+    border: none;
+    font-size: 15px;
+    color: #666;
+    cursor: pointer;
+    position: relative;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.knowledge-tabs .tab-btn:hover {
+    color: #333;
+}
+
+.knowledge-tabs .tab-btn.active {
+    color: #3498db;
+    font-weight: 600;
+}
+
+.knowledge-tabs .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #3498db;
+    border-radius: 3px 3px 0 0;
+}
+
+.no-video {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.no-video-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.no-video-text {
+    font-size: 18px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.no-video-tip {
+    font-size: 14px;
+    color: #999;
+}
+
+.video-status {
+    margin-top: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.video-tip {
+    color: #666;
+    font-size: 14px;
+}
+
+.btn-confirm-video {
+    display: inline-block;
+    padding: 8px 20px;
+    background: #27ae60;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: background 0.3s;
+}
+
+.btn-confirm-video:hover {
+    background: #219a52;
+}
+</style>

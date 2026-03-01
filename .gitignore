@@ -1,0 +1,46 @@
+# Django
+__pycache__/
+*.pyc
+*.pyo
+*.pyc
+*.swp
+*.swo
+*~
+db.sqlite3
+*.log
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Media files
+media/
+
+# Static files
+static/
+
+# Environment variables
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+
+# Temporary scripts
+import_questions.py
+debug_difficulty.py
+test_filter.py
+fix_admin_role.py

@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ class.name }} - 班级详情{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- 面包屑导航 -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'student_dashboard' %}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'my_classes' %}">我的班级</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ class.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="class-detail">
+        <!-- 班级基本信息 -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h2>{{ class.name }}</h2>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="class-info">
+                            <p><strong>授课教师：</strong>{{ class.teacher.username }}</p>
+                            <p><strong>创建时间：</strong>{{ class.created_at|date:"Y-m-d" }}</p>
+                            <p><strong>学生人数：</strong>{{ class.students.count }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="class-description">
+                            <h4>班级描述</h4>
+                            <p>{{ class.description|default:"无" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 班级作业 -->
+        <div class="card mb-4">
+            <div class="card-header bg-secondary text-white">
+                <h3>班级作业</h3>
+            </div>
+            <div class="card-body">
+                {% if assignments %}
+                    <div class="assignment-list">
+                        {% for assignment in assignments %}
+                            <div class="assignment-item">
+                                <div class="assignment-header">
+                                    <h4>{{ assignment.title }}</h4>
+                                    {% if assignment.id in submitted_ids %}
+                                        <span class="status-badge completed">已提交</span>
+                                    {% else %}
+                                        {% if assignment.end_time < timezone.now %}
+                                            <span class="status-badge expired">已过期</span>
+                                        {% else %}
+                                            <span class="status-badge pending">未提交</span>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                                <div class="assignment-meta">
+                                    <p><strong>发布时间：</strong>{{ assignment.start_time|date:"Y-m-d H:i" }}</p>
+                                    <p><strong>截止日期：</strong>{{ assignment.end_time|date:"Y-m-d H:i" }}</p>
+                                </div>
+                                <div class="assignment-actions">
+                                    <a href="{% url 'assignment_detail' assignment.id %}" class="btn btn-sm btn-primary">查看详情</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="no-content">
+                        <i class="fas fa-clipboard-list fa-3x"></i>
+                        <p>暂无作业</p>
+                        <p class="text-muted">当教师布置作业后，会在这里显示</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.class-info p {
+    margin: 10px 0;
+    color: #666;
+}
+
+.class-description {
+    border-left: 3px solid #e9ecef;
+    padding-left: 20px;
+}
+
+.class-description h4 {
+    margin-bottom: 10px;
+    color: #495057;
+}
+
+.assignment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.assignment-item {
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    padding: 15px;
+    transition: all 0.3s ease;
+}
+
+.assignment-item:hover {
+    background-color: #e9ecef;
+    transform: translateY(-2px);
+}
+
+.assignment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.assignment-header h4 {
+    margin: 0;
+    color: #343a40;
+}
+
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-badge.completed {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.status-badge.pending {
+    background-color: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.status-badge.expired {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.assignment-meta p {
+    margin: 5px 0;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.assignment-actions {
+    margin-top: 15px;
+    text-align: right;
+}
+
+.no-content {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6c757d;
+}
+
+.no-content i {
+    margin-bottom: 15px;
+    color: #ced4da;
+}
+
+.no-content p {
+    margin: 5px 0;
+}
+
+.no-content p.text-muted {
+    font-size: 14px;
+    color: #adb5bd;
+}
+
+@media (max-width: 768px) {
+    .class-description {
+        border-left: none;
+        border-top: 3px solid #e9ecef;
+        padding-left: 0;
+        padding-top: 20px;
+        margin-top: 20px;
+    }
+    
+    .assignment-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+</style>
+{% endblock %}

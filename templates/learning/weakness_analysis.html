@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ language.name }} - 薄弱点分析{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'student_dashboard' %}">首页</a>
+    <span>→</span>
+    <a href="{% url 'main_languages' %}">编程语言</a>
+    <span>→</span>
+    <a href="{% url 'knowledge_points' language.id %}">{{ language.name }}</a>
+    <span>→</span>
+    <span class="current">薄弱点分析</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="weakness-analysis-page">
+    <div class="page-header">
+        <h1>📊 {{ language.name }} 薄弱点分析</h1>
+        <p>针对你的学习情况，智能分析需要加强的知识点</p>
+    </div>
+
+    <!-- 错题统计 -->
+    <div class="section">
+        <h2>❌ 错题分布统计</h2>
+        {% if difficulty_errors %}
+        <div class="error-stats">
+            {% for diff, count in difficulty_errors.items %}
+            <div class="stat-card">
+                <div class="stat-label">{{ diff }}</div>
+                <div class="stat-number">{{ count }}</div>
+                <div class="stat-desc">错误次数</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state success">
+            <p>🎉 太棒了！你还没有做错的题目，继续保持！</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 薄弱知识点 -->
+    <div class="section">
+        <h2>📚 需要加强的知识点</h2>
+        {% if skill_gaps %}
+        <div class="skill-gaps">
+            {% for gap in skill_gaps %}
+            <div class="gap-item">
+                <div class="gap-header">
+                    <span class="gap-difficulty">难度 {{ gap.difficulty }}</span>
+                    <span class="gap-rate">{{ gap.completion_rate|floatformat:0 }}% 掌握度</span>
+                </div>
+                <div class="gap-bar">
+                    <div class="gap-fill" style="width: {{ gap.completion_rate|floatformat:0 }}%"></div>
+                </div>
+                <div class="gap-recommend">
+                    <h4>推荐学习：</h4>
+                    <div class="recommend-points">
+                        {% for point in gap.recommended_points %}
+                        <a href="{% url 'knowledge_detail' point.id %}" class="recommend-link">
+                            {{ point.title }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state success">
+            <p>🌟 掌握情况良好！所有难度等级的知识点都已掌握50%以上</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 待攻克的题目 -->
+    <div class="section">
+        <h2>💪 待攻克的题目</h2>
+        {% if pending_questions %}
+        <div class="pending-list">
+            {% for pq in pending_questions %}
+            <a href="{% url 'coding_page' pq.question__id %}" class="pending-item">
+                <div class="pending-title">{{ pq.question__title }}</div>
+                <div class="pending-diff">{{ pq.question__difficulty }}</div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state success">
+            <p>🏆 所有题目都已通过！</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- 快捷操作 -->
+    <div class="quick-actions">
+        <a href="{% url 'knowledge_points' language.id %}" class="action-btn">📚 知识点列表</a>
+        <a href="{% url 'question_list' %}?language_id={{ language.id }}" class="action-btn">💻 开始刷题</a>
+        <a href="{% url 'learning_path' language.id %}" class="action-btn">🗺️ 学习路径</a>
+    </div>
+</div>
+
+<style>
+.weakness-analysis-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    color: #2c3e50;
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    color: #666;
+}
+
+.section {
+    margin-bottom: 40px;
+}
+
+.section h2 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #eee;
+}
+
+.error-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+}
+
+.stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #e74c3c;
+    margin-bottom: 5px;
+}
+
+.stat-number {
+    font-size: 32px;
+    font-weight: bold;
+    color: #e74c3c;
+}
+
+.stat-desc {
+    font-size: 12px;
+    color: #999;
+}
+
+.skill-gaps {
+    display: grid;
+    gap: 20px;
+}
+
+.gap-item {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.gap-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.gap-difficulty {
+    font-weight: 600;
+    color: #e74c3c;
+}
+
+.gap-rate {
+    color: #666;
+}
+
+.gap-bar {
+    height: 8px;
+    background: #ecf0f1;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.gap-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #e74c3c, #f39c12);
+    transition: width 0.3s;
+}
+
+.gap-recommend h4 {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.recommend-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.recommend-link {
+    padding: 6px 12px;
+    background: #ebf5fb;
+    color: #3498db;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 13px;
+    transition: background 0.3s;
+}
+
+.recommend-link:hover {
+    background: #d6eaf8;
+}
+
+.pending-list {
+    display: grid;
+    gap: 10px;
+}
+
+.pending-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: white;
+    border-radius: 8px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.pending-item:hover {
+    transform: translateX(5px);
+}
+
+.pending-title {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.pending-diff {
+    padding: 4px 10px;
+    background: #fef9e7;
+    color: #f39c12;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+    background: white;
+    border-radius: 8px;
+}
+
+.empty-state.success {
+    background: #f0f9f0;
+}
+
+.empty-state p {
+    font-size: 16px;
+    color: #666;
+}
+
+.empty-state.success p {
+    color: #27ae60;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.action-btn {
+    padding: 12px 24px;
+    background: #3498db;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.3s;
+}
+
+.action-btn:hover {
+    background: #2980b9;
+}
+</style>
+{% endblock %}

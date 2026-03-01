@@ -1,0 +1,1152 @@
+{% extends 'base.html' %}
+
+{% block title %}学生学习中心{% endblock %}
+
+{% block content %}
+<style>
+/* 基础样式 */
+.dashboard-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* 顶部标题栏 */
+.dashboard-header {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 25px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.dashboard-header h2 {
+    color: #4a6cf7;
+    font-weight: 700;
+    margin: 0 0 5px 0;
+    font-size: 1.5rem;
+}
+
+.dashboard-header p {
+    color: #6c757d;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.header-stats {
+    display: flex;
+    gap: 30px;
+}
+
+.header-stat {
+    text-align: center;
+    padding: 0 20px;
+    border-left: 1px solid #e9ecef;
+}
+
+.header-stat:first-child {
+    border-left: none;
+}
+
+.header-stat .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #4a6cf7;
+}
+
+.header-stat .label {
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-top: 2px;
+}
+
+/* 行容器 */
+.dashboard-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+/* 卡片基础样式 */
+.dashboard-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+.dashboard-card:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    transform: translateY(-3px);
+}
+
+/* 列宽设置 */
+.col-4 { flex: 1; min-width: 280px; }
+.col-3 { flex: 0.75; min-width: 210px; }
+.col-2 { flex: 0.5; min-width: 180px; }
+.col-full { flex: 0 0 100%; }
+
+/* 彩色背景卡片 */
+.bg-blue {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white;
+}
+
+.bg-green {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+    color: white;
+}
+
+.bg-yellow {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%) !important;
+    color: white;
+}
+
+.bg-red {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%) !important;
+    color: white;
+}
+
+.bg-cyan {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
+    color: white;
+}
+
+.bg-gray {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%) !important;
+    color: #2c3e50;
+}
+
+/* 卡片内容 */
+.card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.card-title {
+    font-size: 0.875rem;
+    opacity: 0.85;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.card-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 5px 0;
+}
+
+.card-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    background: rgba(255,255,255,0.25);
+}
+
+/* 进度条 */
+.progress-container {
+    margin-top: 12px;
+}
+
+.progress-bar-bg {
+    height: 8px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: white;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+.progress-text {
+    text-align: right;
+    font-size: 0.75rem;
+    opacity: 0.8;
+    margin-top: 4px;
+}
+
+/* 按钮卡片 */
+.button-card {
+    text-decoration: none;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 25px 15px;
+    min-height: 140px;
+}
+
+.button-card i {
+    font-size: 2.25rem;
+    margin-bottom: 10px;
+}
+
+.button-card h5 {
+    margin: 0 0 5px 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.button-card p {
+    margin: 0;
+    font-size: 0.75rem;
+    opacity: 0.85;
+}
+
+/* 白色卡片标题 */
+.white-card-header {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0 0 15px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+/* 成就卡片 */
+.achievement-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.achievement-item {
+    text-align: center;
+    padding: 10px 5px;
+}
+
+.achievement-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+    color: white;
+    font-size: 1.25rem;
+}
+
+.achievement-name {
+    font-size: 0.75rem;
+    color: #495057;
+    margin: 0;
+}
+
+.achievement-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    margin-top: 15px;
+}
+
+/* 图表容器 */
+.chart-container {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chart-empty {
+    text-align: center;
+    color: #6c757d;
+}
+
+.chart-empty i {
+    font-size: 2rem;
+    opacity: 0.5;
+    margin-bottom: 10px;
+}
+
+.chart-empty p {
+    margin: 5px 0;
+    font-size: 0.9rem;
+}
+
+.chart-empty small {
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+/* 语言统计 */
+.language-item {
+    margin-bottom: 15px;
+}
+
+.language-item:last-child {
+    margin-bottom: 0;
+}
+
+.language-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.language-name {
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 0.9rem;
+}
+
+.language-points {
+    font-size: 0.75rem;
+    color: #6c757d;
+}
+
+.language-progress {
+    height: 10px;
+    background: #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.language-progress-bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+.language-stats {
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-top: 4px;
+}
+
+/* 学习得分 */
+.score-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    color: white;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    transition: transform 0.3s ease;
+}
+
+.score-circle:hover {
+    transform: scale(1.05);
+}
+
+.score-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.score-max {
+    font-size: 0.75rem;
+    opacity: 0.9;
+}
+
+.score-desc {
+    color: #6c757d;
+    font-size: 0.85rem;
+    margin-bottom: 10px;
+}
+
+.score-badges {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.score-badge {
+    background: #28a745;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+}
+
+/* 最近学习记录表格 */
+.table-container {
+    overflow-x: auto;
+}
+
+.learning-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.learning-table th {
+    text-align: left;
+    padding: 10px 12px;
+    background: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+    font-weight: 600;
+    color: #495057;
+    white-space: nowrap;
+}
+
+.learning-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.learning-table tr:hover td {
+    background: #f8f9fa;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.status-completed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-learning {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.action-btn {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #4a6cf7;
+    color: white;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.8rem;
+    transition: background 0.2s;
+}
+
+.action-btn:hover {
+    background: #3451d1;
+    color: white;
+    text-decoration: none;
+}
+
+/* 作业卡片 */
+.assignment-card {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 12px;
+    transition: all 0.2s ease;
+}
+
+.assignment-card:hover {
+    border-color: #4a6cf7;
+    box-shadow: 0 2px 8px rgba(74, 108, 247, 0.1);
+}
+
+.assignment-card:last-child {
+    margin-bottom: 0;
+}
+
+.assignment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.assignment-title {
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.assignment-deadline {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+.deadline-urgent {
+    background: #dc3545;
+    color: white;
+}
+
+.deadline-normal {
+    background: #ffc107;
+    color: #212529;
+}
+
+.assignment-desc {
+    color: #6c757d;
+    font-size: 0.8rem;
+    margin: 0 0 10px 0;
+    line-height: 1.4;
+}
+
+.assignment-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.assignment-class {
+    font-size: 0.75rem;
+    color: #6c757d;
+}
+
+/* 推荐卡片 */
+.recommend-card {
+    background: white;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 12px;
+    transition: all 0.2s ease;
+}
+
+.recommend-card:hover {
+    border-color: #4a6cf7;
+    box-shadow: 0 2px 8px rgba(74, 108, 247, 0.1);
+}
+
+.recommend-card:last-child {
+    margin-bottom: 0;
+}
+
+.recommend-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.recommend-title {
+    font-weight: 600;
+    color: #2c3e50;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.recommend-tags {
+    display: flex;
+    gap: 5px;
+}
+
+.tag {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.65rem;
+    font-weight: 500;
+}
+
+.tag-language {
+    background: #17a2b8;
+    color: white;
+}
+
+.tag-difficulty {
+    background: #6c757d;
+    color: white;
+}
+
+.recommend-desc {
+    color: #6c757d;
+    font-size: 0.8rem;
+    margin: 0 0 10px 0;
+    line-height: 1.4;
+}
+
+.recommend-btn {
+    display: inline-block;
+    padding: 6px 15px;
+    background: #4a6cf7;
+    color: white;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.8rem;
+    transition: background 0.2s;
+}
+
+.recommend-btn:hover {
+    background: #3451d1;
+    color: white;
+    text-decoration: none;
+}
+
+/* 响应式调整 */
+@media (max-width: 1200px) {
+    .col-4 { min-width: 250px; }
+    .col-3 { min-width: 200px; }
+}
+
+@media (max-width: 992px) {
+    .dashboard-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .header-stats {
+        justify-content: center;
+    }
+    
+    .col-4 { flex: 1 1 300px; }
+    .col-3 { flex: 1 1 220px; }
+    .col-2 { flex: 1 1 180px; }
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 15px;
+    }
+    
+    .dashboard-row {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .col-4, .col-3, .col-2, .col-full {
+        flex: 1 1 100%;
+        min-width: 100%;
+    }
+    
+    .achievement-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+</style>
+
+<div class="dashboard-container">
+    <!-- 顶部标题栏 -->
+    <div class="dashboard-header">
+        <div>
+            <h2>学生学习中心</h2>
+            <p>欢迎回来，{{ user.username }}！继续您的学习之旅。</p>
+        </div>
+        <div class="header-stats">
+            <div class="header-stat">
+                <div class="value">{{ learning_streak|default:0 }}</div>
+                <div class="label">连续学习天数</div>
+            </div>
+            <div class="header-stat">
+                <div class="value">{{ learning_score|floatformat:0 }}</div>
+                <div class="label">学习得分</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI学习路径展示 -->
+    {% if latest_learning_plan %}
+    <div class="dashboard-card" style="margin-bottom: 20px; border-left: 4px solid #667eea; padding: 15px 20px;">
+        <div style="font-size: 0.9rem; color: #667eea; font-weight: 600; margin-bottom: 8px;">📝 学习路径：{{ latest_learning_plan.goal }}</div>
+        <div style="line-height: 1.8; color: #555; font-size: 0.9rem;">
+            {{ latest_learning_plan.plan_content|linebreaks }}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 第一排：已完成知识点，学习进度和平均掌握度 -->
+    <div class="dashboard-row">
+        <div class="dashboard-card col-4 bg-blue">
+            <div class="card-header-row">
+                <div>
+                    <div class="card-title">已完成知识点</div>
+                    <div class="card-value">{{ completed_points }} / {{ total_points }}</div>
+                </div>
+                <div class="card-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: {% if total_points > 0 %}{% widthratio completed_points total_points 100 %}%{% else %}0{% endif %}%"></div>
+                </div>
+                <div class="progress-text">{% if total_points > 0 %}{% widthratio completed_points total_points 100 %}%{% else %}0%{% endif %} 完成</div>
+            </div>
+        </div>
+
+        <div class="dashboard-card col-4 bg-green">
+            <div class="card-header-row">
+                <div>
+                    <div class="card-title">学习进度</div>
+                    <div class="card-value">{% if total_points > 0 %}{% widthratio completed_points total_points 100 %}%{% else %}0%{% endif %}</div>
+                </div>
+                <div class="card-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: {% if total_points > 0 %}{% widthratio completed_points total_points 100 %}%{% else %}0{% endif %}%"></div>
+                </div>
+                <div class="progress-text">稳步前进中</div>
+            </div>
+        </div>
+
+        <div class="dashboard-card col-4 bg-yellow">
+            <div class="card-header-row">
+                <div>
+                    <div class="card-title">平均掌握度</div>
+                    <div class="card-value">{{ average_mastery|default:0 }}%</div>
+                </div>
+                <div class="card-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: {{ average_mastery|default:0 }}%"></div>
+                </div>
+                <div class="progress-text">继续努力！</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 第二排：编程练习次数，已学语言和连续学习天数 -->
+    <div class="dashboard-row">
+        <div class="dashboard-card col-4 bg-red">
+            <div class="card-header-row">
+                <div>
+                    <div class="card-title">编程练习次数</div>
+                    <div class="card-value">{{ submission_count|default:0 }}</div>
+                </div>
+                <div class="card-icon">
+                    <i class="fas fa-code"></i>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: {{ total_accuracy }}%"></div>
+                </div>
+                <div class="progress-text">正确率: {{ total_accuracy }}%</div>
+            </div>
+        </div>
+
+        <div class="dashboard-card col-4 bg-cyan">
+            <div class="card-header-row">
+                <div>
+                    <div class="card-title">已学语言</div>
+                    <div class="card-value">{{ mastered_languages|default:0 }}</div>
+                </div>
+                <div class="card-icon">
+                    <i class="fas fa-language"></i>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-text">探索编程奥秘</div>
+            </div>
+        </div>
+
+        <div class="dashboard-card col-4 bg-gray">
+            <div class="card-header-row">
+                <div>
+                    <div class="card-title">连续学习天数</div>
+                    <div class="card-value">{{ learning_streak|default:0 }}</div>
+                </div>
+                <div class="card-icon">
+                    <i class="fas fa-fire"></i>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-text">保持学习热情</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 第三排：功能按钮 -->
+    <div class="dashboard-row">
+        <a href="{% url 'main_languages' %}" class="dashboard-card col-3 bg-blue button-card">
+            <i class="fas fa-book"></i>
+            <h5>开始学习</h5>
+            <p>探索丰富的编程知识</p>
+        </a>
+        <a href="{% url 'question_list' %}" class="dashboard-card col-3 bg-green button-card">
+            <i class="fas fa-code"></i>
+            <h5>编程练习</h5>
+            <p>通过实战提升能力</p>
+        </a>
+        <a href="{% url 'my_classes' %}" class="dashboard-card col-3 bg-cyan button-card">
+            <i class="fas fa-users"></i>
+            <h5>我的班级</h5>
+            <p>查看和管理班级</p>
+        </a>
+        <a href="{% url 'my_assignments' %}" class="dashboard-card col-3 bg-yellow button-card">
+            <i class="fas fa-clipboard-list"></i>
+            <h5>作业任务</h5>
+            <p>查看和提交作业</p>
+        </a>
+    </div>
+
+    <!-- 第四排：我的成就，近7天练习统计和各语言掌握度 -->
+    <div class="dashboard-row">
+        <div class="dashboard-card col-4">
+            <h4 class="white-card-header">我的成就</h4>
+            {% if user_achievements %}
+                <div class="achievement-grid">
+                    {% for achievement in user_achievements %}
+                        <div class="achievement-item">
+                            <div class="achievement-icon">
+                                <i class="{{ achievement.icon }}"></i>
+                            </div>
+                            <p class="achievement-name">{{ achievement.name }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div style="text-align: center;">
+                    <span class="achievement-badge">共获得 {{ user_achievements|length }} 个成就</span>
+                </div>
+            {% else %}
+                <div class="chart-empty">
+                    <i class="fas fa-trophy"></i>
+                    <p>暂无成就</p>
+                    <small>开始学习以获得第一个成就！</small>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="dashboard-card col-4">
+            <h4 class="white-card-header">近7天练习统计</h4>
+            {% if practice_statistics %}
+                <div class="chart-container">
+                    <canvas id="practiceChart"></canvas>
+                </div>
+            {% else %}
+                <div class="chart-empty">
+                    <i class="fas fa-chart-bar"></i>
+                    <p>暂无练习数据</p>
+                    <small>开始练习后将显示统计数据</small>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="dashboard-card col-4">
+            <h4 class="white-card-header">各语言掌握度</h4>
+            {% if language_statistics %}
+                <div class="chart-container">
+                    <canvas id="languageChart"></canvas>
+                </div>
+            {% else %}
+                <div class="chart-empty">
+                    <i class="fas fa-chart-pie"></i>
+                    <p>暂无语言数据</p>
+                    <small>开始学习后将显示掌握度</small>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 第五排：学习得分和语言学习统计 -->
+    <div class="dashboard-row">
+        <div class="dashboard-card col-3">
+            <h4 class="white-card-header">学习得分</h4>
+            <div style="text-align: center;">
+                <div class="score-circle">
+                    <div class="score-value">{{ learning_score|floatformat:0 }}</div>
+                    <div class="score-max">/ 1000</div>
+                </div>
+                <p class="score-desc">您的学习得分反映了学习活跃度和成就</p>
+                <div class="score-badges">
+                    <span class="score-badge">{{ completed_points }} 知识点</span>
+                    <span class="score-badge">{{ submission_count|default:0 }} 练习</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-card col-9">
+            <h4 class="white-card-header">语言学习统计</h4>
+            {% if language_statistics %}
+                {% for stat in language_statistics %}
+                    <div class="language-item">
+                        <div class="language-header">
+                            <span class="language-name">{{ stat.language_name }}</span>
+                            <span class="language-points">{{ stat.completed_points }}/{{ stat.total_points }} 知识点</span>
+                        </div>
+                        <div class="language-progress">
+                            <div class="language-progress-bar" style="width: {{ stat.completion_rate }}%; background: {% if stat.language_name == 'Python' %}#3776ab{% elif stat.language_name == 'Java' %}#007396{% elif stat.language_name == 'C' %}#A8B400{% else %}#00599C{% endif %};"></div>
+                        </div>
+                        <div class="language-stats">正确率: {{ stat.accuracy|floatformat:0 }}% | 掌握度: {{ stat.average_mastery|floatformat:0 }}%</div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="chart-empty">
+                    <i class="fas fa-code"></i>
+                    <p>暂无语言学习数据</p>
+                    <small>开始学习编程语言后显示统计</small>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 第六排：最近学习记录 -->
+    <div class="dashboard-row">
+        <div class="dashboard-card col-full">
+            <h4 class="white-card-header">最近学习记录</h4>
+            {% if recent_progress %}
+                <div class="table-container">
+                    <table class="learning-table">
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>知识点</th>
+                                <th>语言</th>
+                                <th>难度</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for progress in recent_progress %}
+                                <tr>
+                                    <td>{{ progress.last_accessed|date:"Y-m-d" }}</td>
+                                    <td>
+                                        <a href="{% url 'knowledge_detail' progress.knowledge_point.id %}">{{ progress.knowledge_point.title }}</a>
+                                    </td>
+                                    <td>{{ progress.knowledge_point.language.name }}</td>
+                                    <td>{{ progress.knowledge_point.difficulty }}/5</td>
+                                    <td>
+                                        {% if progress.completed %}
+                                            <span class="status-badge status-completed">已完成</span>
+                                        {% else %}
+                                            <span class="status-badge status-learning">学习中</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'knowledge_detail' progress.knowledge_point.id %}" class="action-btn">
+                                            {% if progress.completed %}复习{% else %}继续学习{% endif %}
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="chart-empty">
+                    <i class="fas fa-book-open"></i>
+                    <p>暂无学习记录</p>
+                    <small>快去开始学习吧！</small>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 第七排：待完成作业 -->
+    <div class="dashboard-row">
+        <div class="dashboard-card col-full">
+            <h4 class="white-card-header">待完成作业</h4>
+            {% if pending_assignments %}
+                {% for assignment in pending_assignments %}
+                    <div class="assignment-card">
+                        <div class="assignment-header">
+                            <h5 class="assignment-title">{{ assignment.title }}</h5>
+                            <span class="assignment-deadline {% if assignment.end_time|date:'Y-m-d' == today %}deadline-urgent{% else %}deadline-normal{% endif %}">
+                                {{ assignment.end_time|date:"Y-m-d" }}
+                            </span>
+                        </div>
+                        <p class="assignment-desc">{{ assignment.description|truncatechars:50 }}</p>
+                        <div class="assignment-footer">
+                            <span class="assignment-class">班级: {{ assignment.classes.first.name }}</span>
+                            <a href="{% url 'assignment_detail' assignment.id %}" class="action-btn">查看详情</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="chart-empty">
+                    <i class="fas fa-clipboard-check"></i>
+                    <p>暂无待完成作业</p>
+                    <small>当教师布置作业后，会在这里显示</small>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 第八排：推荐知识点 -->
+    <div class="dashboard-row">
+        <div class="dashboard-card col-full">
+            <h4 class="white-card-header">推荐知识点</h4>
+            {% if recommended_knowledge %}
+                {% for point in recommended_knowledge %}
+                    <div class="recommend-card">
+                        <div class="recommend-header">
+                            <h5 class="recommend-title">{{ point.title }}</h5>
+                            <div class="recommend-tags">
+                                <span class="tag tag-language">{{ point.language.name }}</span>
+                                <span class="tag tag-difficulty">难度 {{ point.difficulty }}/5</span>
+                            </div>
+                        </div>
+                        <p class="recommend-desc">{{ point.description|truncatechars:60 }}</p>
+                        <a href="{% url 'knowledge_detail' point.id %}" class="recommend-btn">开始学习</a>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="chart-empty">
+                    <i class="fas fa-lightbulb"></i>
+                    <p>暂无推荐</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- 第九排：推荐编程题目 -->
+    <div class="dashboard-row">
+        <div class="dashboard-card col-full">
+            <h4 class="white-card-header">推荐编程题目</h4>
+            {% if recommended_questions %}
+                {% for question in recommended_questions %}
+                    <div class="recommend-card">
+                        <div class="recommend-header">
+                            <h5 class="recommend-title">{{ question.title }}</h5>
+                            <div class="recommend-tags">
+                                <span class="tag tag-language">{{ question.language.name }}</span>
+                                <span class="tag tag-difficulty">{{ question.get_difficulty_display }}</span>
+                            </div>
+                        </div>
+                        <p class="recommend-desc">{{ question.description|truncatechars:60 }}</p>
+                        <a href="{% url 'coding_page' question.id %}" class="recommend-btn" style="background: #28a745;">开始练习</a>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="chart-empty">
+                    <i class="fas fa-code"></i>
+                    <p>暂无推荐</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+{% if practice_statistics %}
+try {
+    const practiceCtx = document.getElementById('practiceChart').getContext('2d');
+    const practiceData = {{ practice_statistics|safe }};
+    const practiceLabels = practiceData.map(item => item.date);
+    const practiceSubmissions = practiceData.map(item => item.submissions);
+    const practiceCorrect = practiceData.map(item => item.correct);
+
+    new Chart(practiceCtx, {
+        type: 'bar',
+        data: {
+            labels: practiceLabels,
+            datasets: [{
+                label: '提交数',
+                data: practiceSubmissions,
+                backgroundColor: 'rgba(0, 123, 255, 0.6)',
+                borderColor: 'rgba(0, 123, 255, 1)',
+                borderWidth: 1
+            }, {
+                label: '正确数',
+                data: practiceCorrect,
+                backgroundColor: 'rgba(40, 167, 69, 0.6)',
+                borderColor: 'rgba(40, 167, 69, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+} catch (error) {
+    console.error('Error rendering practice chart:', error);
+}
+{% endif %}
+
+{% if language_statistics %}
+try {
+    const languageCtx = document.getElementById('languageChart').getContext('2d');
+    const languageData = {{ language_statistics|safe }};
+    
+    if (languageData && languageData.length > 0) {
+        const languages = languageData.map(item => item.language_name);
+        const completionRates = languageData.map(item => item.completion_rate || 1);
+        
+        new Chart(languageCtx, {
+            type: 'pie',
+            data: {
+                labels: languages,
+                datasets: [{
+                    label: '语言掌握度',
+                    data: completionRates,
+                    backgroundColor: [
+                        'rgba(55, 118, 171, 0.8)',
+                        'rgba(0, 115, 150, 0.8)',
+                        'rgba(168, 180, 0, 0.8)',
+                        'rgba(5, 99, 156, 0.8)',
+                        'rgba(255, 198, 0, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(55, 118, 171, 1)',
+                        'rgba(0, 115, 150, 1)',
+                        'rgba(168, 180, 0, 1)',
+                        'rgba(5, 99, 156, 1)',
+                        'rgba(255, 198, 0, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const realRate = languageData[context.dataIndex].completion_rate;
+                                return context.label + ': ' + realRate.toFixed(1) + '% (未掌握)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+} catch (error) {
+    console.error('Error rendering language chart:', error);
+}
+{% endif %}
+</script>
+{% endblock %}

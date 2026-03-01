@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}个人资料{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-4">
+            <!-- 个人信息卡片 -->
+            <div class="card mb-4">
+                <div class="card-body text-center">
+                    <!-- 头像显示 -->
+                    <div class="avatar-container mb-4">
+                        {% if user.avatar %}
+                            <img src="/media/{{ user.avatar }}" alt="头像" class="avatar img-fluid rounded-circle">
+                        {% else %}
+                            <div class="avatar-placeholder img-fluid rounded-circle d-flex align-items-center justify-content-center">
+                                <span class="text-white text-3xl">{{ user.username|first|upper }}</span>
+                            </div>
+                        {% endif %}
+                        <form action="{% url 'upload_avatar' %}" method="post" enctype="multipart/form-data" class="mt-2">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label for="avatar" class="btn btn-sm btn-secondary">更换头像</label>
+                                <input type="file" id="avatar" name="avatar" accept="image/*" class="form-control-file d-none" onchange="this.form.submit()">
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- 基本信息 -->
+                    <h3 class="card-title">{{ user.username }}</h3>
+                    <p class="card-text text-muted">
+                        {% if user.role == 'student' %}学生{% elif user.role == 'teacher' %}教师{% elif user.role == 'admin' %}管理员{% endif %}
+                    </p>
+                    <hr>
+                    <div class="text-left">
+                        {% if user.first_name or user.last_name %}
+                            <p><strong>姓名:</strong> {{ user.first_name }} {{ user.last_name }}</p>
+                        {% endif %}
+                        {% if user.email %}
+                            <p><strong>邮箱:</strong> {{ user.email }}</p>
+                        {% endif %}
+                        {% if user.phone %}
+                            <p><strong>手机号:</strong> {{ user.phone }}</p>
+                        {% endif %}
+                        {% if user.programming_level %}
+                            <p><strong>编程基础:</strong> {{ user.programming_level }}</p>
+                        {% endif %}
+                        {% if user.role == 'student' %}
+                            {% if user.student_id %}
+                                <p><strong>学号:</strong> {{ user.student_id }}</p>
+                            {% endif %}
+                            {% if user.major %}
+                                <p><strong>专业:</strong> {{ user.major }}</p>
+                            {% endif %}
+                        {% elif user.role == 'teacher' %}
+                            {% if user.teacher_id %}
+                                <p><strong>工号:</strong> {{ user.teacher_id }}</p>
+                            {% endif %}
+                            {% if user.department %}
+                                <p><strong>院系:</strong> {{ user.department }}</p>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <!-- 操作卡片 -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    账户管理
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'edit_profile' %}" class="btn btn-block btn-outline-primary">
+                                <i class="fas fa-user-edit mr-2"></i>编辑个人资料
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{% url 'change_password' %}" class="btn btn-block btn-outline-warning">
+                                <i class="fas fa-lock mr-2"></i>修改密码
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 学习统计卡片 -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    学习统计
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="stat-card p-3 bg-light rounded">
+                                <h5 class="text-muted">已完成知识点</h5>
+                                <p class="text-3xl font-bold text-primary">0</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="stat-card p-3 bg-light rounded">
+                                <h5 class="text-muted">代码提交次数</h5>
+                                <p class="text-3xl font-bold text-secondary">0</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="stat-card p-3 bg-light rounded">
+                                <h5 class="text-muted">已掌握语言</h5>
+                                <p class="text-3xl font-bold text-success">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-container {
+    position: relative;
+    display: inline-block;
+}
+
+.avatar {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border: 3px solid #3498db;
+}
+
+.avatar-placeholder {
+    width: 150px;
+    height: 150px;
+    background-color: #3498db;
+    border: 3px solid #3498db;
+}
+
+.stat-card {
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}快速出题{% endblock %}
+
+{% block content %}
+<style>
+.ai-gen-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.ai-gen-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.ai-gen-card h2 {
+    color: #4a6cf7;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.form-group select:focus {
+    outline: none;
+    border-color: #4a6cf7;
+}
+
+.btn-generate {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.btn-generate:hover {
+    transform: translateY(-2px);
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    display: none;
+}
+
+.loading.show {
+    display: block;
+}
+
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #f5576c;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.result-area {
+    margin-top: 30px;
+    display: none;
+}
+
+.result-area.show {
+    display: block;
+}
+
+.questions-result {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+}
+
+.btn-back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #666;
+    text-decoration: none;
+}
+
+.btn-back:hover {
+    color: #4a6cf7;
+}
+</style>
+
+<a href="{% url 'teacher_dashboard' %}" class="btn-back">← 返回教师中心</a>
+
+<div class="ai-gen-container">
+    <div class="ai-gen-card">
+        <h2>⚡ 快速出题</h2>
+        <p class="subtitle">一键生成课堂练习题</p>
+        
+        <form id="genForm">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>选择编程语言 *</label>
+                <select name="language_id" required>
+                    <option value="">请选择语言</option>
+                    {% for lang in languages %}
+                    <option value="{{ lang.id }}">{{ lang.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>题目数量</label>
+                <select name="count">
+                    <option value="3">3道题</option>
+                    <option value="5" selected>5道题</option>
+                    <option value="8">8道题</option>
+                    <option value="10">10道题</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn-generate">⚡ 一键生成</button>
+        </form>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>AI正在快速出题，请稍候...</p>
+        </div>
+        
+        <div class="result-area" id="resultArea">
+            <h4>课堂练习题：</h4>
+            <div class="questions-result" id="questionsResult"></div>
+       课堂练习题可以直接打印使用
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('genForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    var formData = new FormData(this);
+    
+    document.getElementById('loading').classList.add('show');
+    document.getElementById('resultArea').classList.remove('show');
+    
+    fetch('{% url "quick_generate_questions" %}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('loading').classList.remove('show');
+        
+        if (data.success) {
+            document.getElementById('questionsResult').textContent = data.questions;
+            document.getElementById('resultArea').classList.add('show');
+        } else {
+            alert('生成失败: ' + data.error);
+        }
+    })
+    .catch(error => {
+        document.getElementById('loading').classList.remove('show');
+        alert('请求失败: ' + error);
+    });
+});
+</script>
+{% endblock %}

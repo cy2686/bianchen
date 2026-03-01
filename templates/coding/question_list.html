@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}编程题目 - 学习平台{% endblock %}
+
+{% block breadcrumbs %}
+<!-- 面包屑导航 -->
+<div class="breadcrumbs">
+    <a href="{% url 'student_dashboard' %}">首页</a>
+    <span>→</span>
+    <a href="{% url 'main_languages' %}">编程语言</a>
+    <span>→</span>
+    <span class="current">编程题目</span>
+</div>
+{% endblock %}
+
+{% block content %}
+    <h2>编程练习题目</h2>
+    
+    <!-- 筛选表单：使用GET方法提交，会将参数拼接到URL -->
+    <form method="get" class="question-filters">
+        <select name="language_id" onchange="this.form.submit()">
+            <option value="">所有语言</option>
+            {% for lang in languages %}
+                <option value="{{ lang.id }}" {% if selected_language == lang.id|stringformat:"i" %}selected{% endif %}>
+                    {{ lang.name }}
+                </option>
+            {% endfor %}
+        </select>
+        
+        <select name="difficulty" onchange="this.form.submit()">
+            <option value="">所有难度</option>
+            <option value="simple" {% if selected_difficulty == 'simple' %}selected{% endif %}>简单</option>
+            <option value="medium" {% if selected_difficulty == 'medium' %}selected{% endif %}>中等</option>
+            <option value="hard" {% if selected_difficulty == 'hard' %}selected{% endif %}>困难</option>
+        </select>
+    </form>
+    
+    <!-- 题目列表 -->
+    <div class="question-list">
+        {% include 'coding/question_list_partial.html' %}
+    </div>
+{% endblock %}
+
+<!-- 完全移除extra_js块，不需要JavaScript -->

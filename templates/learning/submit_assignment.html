@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}提交作业 - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+<div class="submit-assignment">
+    <div class="breadcrumbs">
+        <a href="{% url 'student_dashboard' %}">首页</a>
+        <span>→</span>
+        <a href="{% url 'my_assignments' %}">我的作业</a>
+        <span>→</span>
+        <a href="{% url 'assignment_detail' assignment.id %}">{{ assignment.title }}</a>
+        <span>→</span>
+        <span>提交作业</span>
+    </div>
+
+    <h2>提交作业：{{ assignment.title }}</h2>
+    
+    <div class="assignment-info">
+        <p><strong>截止时间：</strong>{{ assignment.end_time|date:"Y-m-d H:i" }}</p>
+        {% if assignment.end_time < current_time %}
+            <p class="text-danger">⚠️ 已过期，无法提交</p>
+        {% endif %}
+    </div>
+
+    {% if assignment.assignment_type == 'question' %}
+        <div class="question-type-submit">
+            <h3>题库选题作业</h3>
+            <p>请完成以下所有题目后确认提交：</p>
+            
+            <ul class="question-list">
+                {% for question in assignment.questions.all %}
+                    <li>
+                        <a href="{% url 'coding_page' question.id %}?assignment_id={{ assignment.id }}" target="_blank">
+                            {{ question.title }}
+                        </a>
+                        <span class="badge badge-secondary">{{ question.get_difficulty_display }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="confirm_complete" required>
+                        <label class="form-check-label" for="confirm_complete">
+                            我已认真完成所有题目，确认提交作业
+                        </label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">确认提交</button>
+                <a href="{% url 'assignment_detail' assignment.id %}" class="btn btn-secondary">返回</a>
+            </form>
+        </div>
+    {% else %}
+        <div class="custom-type-submit">
+            <h3>自定义作业</h3>
+            
+            <div class="assignment-requirements">
+                <h4>作业要求：</h4>
+                <div class="requirements-content">
+                    {{ assignment.content|linebreaks }}
+                </div>
+                
+                {% if assignment.attachment %}
+                    <div class="attachment-info">
+                        <h4>附件：</h4>
+                        <a href="{{ assignment.attachment.url }}" class="btn btn-info" download>下载附件</a>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="submitted_content">提交内容</label>
+                    <textarea class="form-control" id="submitted_content" name="submitted_content" rows="10" 
+                              placeholder="请在此输入你的作业内容，如代码、答案说明等"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="submitted_attachment">上传附件（可选）</label>
+                    <input type="file" class="form-control-file" id="submitted_attachment" name="submitted_attachment">
+                    <small class="form-text text-muted">可以上传代码文件、文档等</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">提交作业</button>
+                <a href="{% url 'assignment_detail' assignment.id %}" class="btn btn-secondary">返回</a>
+            </form>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.breadcrumbs {
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}
+
+.breadcrumbs a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumbs span {
+    margin: 0 10px;
+    color: #6c757d;
+}
+
+.assignment-info {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.question-list {
+    list-style: none;
+    padding: 0;
+}
+
+.question-list li {
+    padding: 10px;
+    margin-bottom: 10px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.question-list a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.question-list a:hover {
+    text-decoration: underline;
+}
+
+.badge-secondary {
+    background-color: #6c757d;
+}
+
+.assignment-requirements {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.requirements-content {
+    background-color: white;
+    padding: 15px;
+    border-radius: 4px;
+    border-left: 4px solid #007bff;
+    white-space: pre-wrap;
+    margin-top: 10px;
+}
+
+.attachment-info {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #dee2e6;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.btn {
+    margin-right: 10px;
+}
+</style>
+{% endblock %}

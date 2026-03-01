@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ assignment.title }} - 作业详情{% endblock %}
+
+{% block content %}
+<div class="assignment-detail">
+    <div class="breadcrumbs">
+        <a href="{% url 'student_dashboard' %}">首页</a>
+        <span>→</span>
+        <a href="{% url 'my_assignments' %}">我的作业</a>
+        <span>→</span>
+        <span>{{ assignment.title }}</span>
+    </div>
+
+    <h2>{{ assignment.title }}</h2>
+    
+    <div class="assignment-info">
+        <p><strong>发布时间：</strong>{{ assignment.start_time|date:"Y-m-d H:i" }}</p>
+        <p><strong>截止时间：</strong>{{ assignment.end_time|date:"Y-m-d H:i" }}</p>
+        <p><strong>作业描述：</strong>{{ assignment.description|default:"无" }}</p>
+        
+        {% if assignment.assignment_type == 'question' %}
+            <p><strong>题目数量：</strong>{{ questions.count }}</p>
+        {% else %}
+            <p><span class="badge badge-info">自定义作业</span></p>
+        {% endif %}
+        
+        {% if is_submitted %}
+            <span class="completed-badge">已提交</span>
+        {% else %}
+            {% if assignment.end_time < timezone.now %}
+                <span class="expired-badge">已过期</span>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    {% if assignment.assignment_type == 'question' %}
+        <div class="assignment-questions">
+            <h3>作业题目</h3>
+            <ol class="question-list">
+                {% for question in questions %}
+                    <li class="question-item">
+                        <h4>
+                            <a href="{% url 'coding_page' question.id %}?assignment_id={{ assignment.id }}">
+                                {{ question.title }}
+                            </a>
+                        </h4>
+                        <p class="question-meta">
+                            难度：
+                            {% if question.difficulty == 'simple' %}简单
+                            {% elif question.difficulty == 'medium' %}中等
+                            {% elif question.difficulty == 'hard' %}困难
+                            {% else %}{{ question.difficulty }}{% endif %}
+                            | 语言：{{ question.language.name }}
+                        </p>
+                    </li>
+                {% empty %}
+                    <li class="no-content">暂无题目，请联系教师添加题目</li>
+                {% endfor %}
+            </ol>
+        </div>
+    {% else %}
+        <div class="custom-assignment-content">
+            <h3>作业要求</h3>
+            <div class="content-box">
+                {{ assignment.content|linebreaks }}
+            </div>
+            
+            {% if assignment.attachment %}
+                <div class="attachment-box">
+                    <h4>附件下载</h4>
+                    <a href="{{ assignment.attachment.url }}" class="btn btn-primary" download>
+                        下载附件
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+    
+    {% if is_submitted and submission %}
+        <div class="submitted-content">
+            <h3>我的提交</h3>
+            {% if assignment.assignment_type == 'custom' and submission.submitted_content %}
+                <div class="content-box">
+                    {{ submission.submitted_content|linebreaks }}
+                </div>
+            {% endif %}
+            {% if submission.submitted_attachment %}
+                <div class="attachment-box">
+                    <h4>已上传附件：</h4>
+                    <a href="{{ submission.submitted_attachment.url }}" class="btn btn-info" download>下载附件</a>
+                </div>
+            {% endif %}
+            <p class="submission-time">提交时间：{{ submission.submission_time|date:"Y-m-d H:i" }}</p>
+        </div>
+    {% endif %}
+    
+    {% if not is_submitted and current_time < assignment.end_time %}
+        <div class="assignment-actions">
+            <a href="{% url 'submit_assignment' assignment.id %}" class="btn submit-btn">
+                {% if assignment.assignment_type == 'question' %}确认完成所有题目{% else %}提交作业{% endif %}
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.breadcrumbs {
+    margin-bottom: 20px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}
+
+.breadcrumbs a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumbs span {
+    margin: 0 10px;
+    color: #6c757d;
+}
+
+.assignment-info {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.assignment-info p {
+    margin-bottom: 8px;
+}
+
+.completed-badge {
+    display: inline-block;
+    padding: 5px 15px;
+    background-color: #28a745;
+    color: white;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.expired-badge {
+    display: inline-block;
+    padding: 5px 15px;
+    background-color: #dc3545;
+    color: white;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.badge-info {
+    background-color: #17a2b8;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+
+.assignment-questions,
+.custom-assignment-content {
+    background-color: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.question-list {
+    padding-left: 20px;
+}
+
+.question-item {
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}
+
+.question-item h4 {
+    margin-bottom: 5px;
+}
+
+.question-item h4 a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.question-item h4 a:hover {
+    text-decoration: underline;
+}
+
+.question-meta {
+    color: #6c757d;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+.content-box {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 4px;
+    border-left: 4px solid #007bff;
+    white-space: pre-wrap;
+}
+
+.attachment-box {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #e7f3ff;
+    border-radius: 4px;
+}
+
+.submitted-content {
+    background-color: #e8f5e9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border-left: 4px solid #28a745;
+}
+
+.submitted-content h3 {
+    margin-bottom: 15px;
+    color: #2e7d32;
+}
+
+.submission-time {
+    color: #6c757d;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+.assignment-actions {
+    margin-top: 20px;
+}
+
+.submit-btn {
+    padding: 12px 30px;
+    font-size: 16px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background-color: #0056b3;
+}
+</style>
+{% endblock %}

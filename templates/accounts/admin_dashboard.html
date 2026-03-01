@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}管理后台{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h2>管理后台</h2>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="admin-stats">
+        <div class="stat-card">
+            <div class="stat-icon">👨‍🏫</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ teachers }}</span>
+                <span class="stat-label">教师数量</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">👨‍🎓</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ students }}</span>
+                <span class="stat-label">学生数量</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <span class="stat-value">{{ total_users }}</span>
+                <span class="stat-label">总用户数</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-menu">
+        <div class="menu-section">
+            <h3>用户管理</h3>
+            <div class="menu-grid">
+                <a href="{% url 'manage_teachers' %}" class="menu-item">
+                    <span class="menu-icon">👨‍🏫</span>
+                    <span class="menu-text">教师管理</span>
+                </a>
+                <a href="{% url 'manage_students' %}" class="menu-item">
+                    <span class="menu-icon">👨‍🎓</span>
+                    <span class="menu-text">学生管理</span>
+                </a>
+                <a href="{% url 'create_user' %}" class="menu-item">
+                    <span class="menu-icon">➕</span>
+                    <span class="menu-text">创建用户</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="menu-section">
+            <h3>内容管理</h3>
+            <div class="menu-grid">
+                <a href="{% url 'manage_knowledge_points' %}" class="menu-item">
+                    <span class="menu-icon">📚</span>
+                    <span class="menu-text">知识点管理</span>
+                </a>
+                <a href="{% url 'manage_questions' %}" class="menu-item">
+                    <span class="menu-icon">❓</span>
+                    <span class="menu-text">题库管理</span>
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .stat-icon {
+        font-size: 48px;
+    }
+
+    .stat-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stat-value {
+        font-size: 36px;
+        font-weight: bold;
+        color: #2196F3;
+    }
+
+    .stat-label {
+        font-size: 14px;
+        color: #666;
+        margin-top: 5px;
+    }
+
+    .admin-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .menu-section h3 {
+        margin-bottom: 15px;
+        color: #333;
+        font-size: 18px;
+    }
+
+    .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+    }
+
+    .menu-item {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+    }
+
+    .menu-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .menu-icon {
+        font-size: 36px;
+    }
+
+    .menu-text {
+        color: #333;
+        font-weight: 500;
+    }
+
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+    }
+
+    .alert.success {
+        background: #e8f5e9;
+        color: #4CAF50;
+        border: 1px solid #c8e6c9;
+    }
+
+    .alert.error {
+        background: #ffebee;
+        color: #f44336;
+        border: 1px solid #ffcdd2;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}作业管理{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h2>作业管理</h2>
+        <a href="{% url 'create_assignment' %}" class="btn">创建新作业</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if assignments %}
+        <div class="assignment-list">
+            {% for assignment in assignments %}
+                <div class="assignment-card">
+                    <div class="assignment-header">
+                        <h3>{{ assignment.title }}</h3>
+                        <span class="status-badge {% if assignment.is_active %}active{% else %}inactive{% endif %}">
+                            {% if assignment.is_active %}进行中{% else %}已结束{% endif %}
+                        </span>
+                    </div>
+                    <p>发布时间: {{ assignment.start_time|date:"Y-m-d" }}</p>
+                    <p>截止时间: {{ assignment.end_time|date:"Y-m-d" }}</p>
+                    <p>关联班级: {{ assignment.classes.count }} 个</p>
+                    <p>关联题目: {{ assignment.questions.count }} 道</p>
+                    <div class="assignment-actions">
+                        <a href="{% url 'assignment_submissions' assignment.id %}" class="btn-sm">查看提交</a>
+                        <a href="{% url 'edit_assignment' assignment.id %}" class="btn-sm">编辑</a>
+                        <a href="{% url 'delete_assignment' assignment.id %}" class="btn-sm danger">删除</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-content">
+            <div class="no-content-icon">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <h3>暂无作业</h3>
+            <p>您尚未创建任何作业</p>
+            <a href="{% url 'create_assignment' %}" class="btn">创建第一个作业</a>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .page-header h2 {
+        margin: 0;
+        color: #333;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .assignment-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+    }
+
+    .assignment-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .assignment-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    .assignment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .assignment-header h3 {
+        margin: 0;
+        color: #333;
+        font-size: 18px;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .status-badge.active {
+        background: #e8f5e9;
+        color: #4CAF50;
+    }
+
+    .status-badge.inactive {
+        background: #f5f5f5;
+        color: #999;
+    }
+
+    .assignment-card p {
+        margin: 8px 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .assignment-actions {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        color: white;
+        background: #2196F3;
+        transition: opacity 0.2s;
+    }
+
+    .btn-sm:hover {
+        opacity: 0.9;
+    }
+
+    .btn-sm.danger {
+        background: #f44336;
+    }
+
+    .btn-sm.danger:hover {
+        background: #e53935;
+    }
+
+    .no-content {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .no-content-icon {
+        font-size: 60px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+
+    .no-content h3 {
+        margin: 0 0 10px;
+        color: #333;
+    }
+
+    .no-content p {
+        color: #999;
+        margin-bottom: 30px;
+    }
+
+    .alert {
+        padding: 15px 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+    }
+
+    .alert.success {
+        background: #e8f5e9;
+        color: #4CAF50;
+        border: 1px solid #c8e6c9;
+    }
+
+    .alert.error {
+        background: #ffebee;
+        color: #f44336;
+        border: 1px solid #ffcdd2;
+    }
+
+    .alert.warning {
+        background: #fff3e0;
+        color: #ff9800;
+        border: 1px solid #ffe0b2;
+    }
+</style>
+{% endblock %}

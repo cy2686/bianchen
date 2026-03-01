@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}上传教学资源{% endblock %}
+
+{% block content %}
+<style>
+.upload-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.upload-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.upload-card h2 {
+    color: #4a6cf7;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #4a6cf7;
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 12px;
+    background: #4a6cf7;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-submit:hover {
+    background: #3a5ce7;
+}
+
+.btn-back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #666;
+    text-decoration: none;
+}
+
+.btn-back:hover {
+    color: #4a6cf7;
+}
+</style>
+
+<a href="{% url 'resource_management' %}" class="btn-back">← 返回资源管理</a>
+
+<div class="upload-container">
+    <div class="upload-card">
+        <h2>📤 上传教学资源</h2>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>资源标题 *</label>
+                <input type="text" name="title" required placeholder="请输入资源标题">
+            </div>
+            
+            <div class="form-group">
+                <label>资源类型 *</label>
+                <select name="resource_type" required>
+                    <option value="">请选择资源类型</option>
+                    <option value="video">视频教程</option>
+                    <option value="document">文档资料</option>
+                    <option value="courseware">课件PPT</option>
+                    <option value="other">其他资源</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>关联编程语言</label>
+                <select name="language">
+                    <option value="">不关联</option>
+                    {% for lang in languages %}
+                    <option value="{{ lang.id }}">{{ lang.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>资源描述</label>
+                <textarea name="description" placeholder="请输入资源描述"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>外部链接</label>
+                <input type="url" name="external_url" placeholder="如：B站视频链接（选填）">
+            </div>
+            
+            <div class="form-group">
+                <label>上传文件</label>
+                <input type="file" name="file">
+            </div>
+            
+            <button type="submit" class="btn-submit">上传资源</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

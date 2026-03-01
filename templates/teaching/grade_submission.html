@@ -1,0 +1,435 @@
+{% extends 'base.html' %}
+
+{% block title %}批改作业 - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h2>批改作业</h2>
+    </div>
+
+    <div class="grading-container">
+        <div class="grading-info">
+            <div class="info-card">
+                <h4>作业信息</h4>
+                <div class="info-row">
+                    <span class="info-label">作业标题：</span>
+                    <span class="info-value">{{ assignment.title }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">截止时间：</span>
+                    <span class="info-value">{{ assignment.end_time|date:"Y-m-d H:i" }}</span>
+                </div>
+                {% if assignment.assignment_type == 'custom' and assignment.content %}
+                <div class="info-row">
+                    <span class="info-label">作业要求：</span>
+                </div>
+                <div class="assignment-requirements">
+                    {{ assignment.content|linebreaks }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="info-card">
+                <h4>学生信息</h4>
+                <div class="info-row">
+                    <span class="info-label">学生姓名：</span>
+                    <span class="info-value">{{ submission.student.username }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">学号：</span>
+                    <span class="info-value">{{ submission.student.student_id|default:"未设置" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">提交时间：</span>
+                    <span class="info-value">{{ submission.submission_time|date:"Y-m-d H:i:s" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">完成状态：</span>
+                    <span class="info-value">
+                        {% if submission.completed %}
+                            <span class="status-badge completed">已完成</span>
+                        {% else %}
+                            <span class="status-badge pending">未完成</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {% if assignment.assignment_type == 'custom' and submission.submitted_content %}
+        <div class="submission-content-card">
+            <h4>学生提交内容</h4>
+            <div class="submission-content">
+                {{ submission.submitted_content|linebreaks }}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if submission.ai_review_result %}
+        <div class="ai-review-card {% if submission.ai_review_status == 'passed' %}ai-passed{% elif submission.ai_review_status == 'failed' %}ai-failed{% else %}ai-error{% endif %}">
+            <h4>
+                AI评判结果
+                {% if submission.ai_review_status == 'passed' %}
+                    <span class="ai-badge ai-passed">通过</span>
+                {% elif submission.ai_review_status == 'failed' %}
+                    <span class="ai-badge ai-failed">未通过</span>
+                {% else %}
+                    <span class="ai-badge ai-error">出错</span>
+                {% endif %}
+            </h4>
+            <div class="ai-review-result">
+                {{ submission.ai_review_result|linebreaks }}
+            </div>
+            {% if submission.ai_reviewed_at %}
+            <div class="ai-review-time">
+                评判时间：{{ submission.ai_reviewed_at|date:"Y-m-d H:i:s" }}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if submission.graded_at %}
+            <div class="previous-grade">
+                <div class="info-card">
+                    <h4>上次批改信息</h4>
+                    <div class="info-row">
+                        <span class="info-label">得分：</span>
+                        <span class="info-value score">{{ submission.score }} 分</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">批改时间：</span>
+                        <span class="info-value">{{ submission.graded_at|date:"Y-m-d H:i:s" }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">批改教师：</span>
+                        <span class="info-value">{{ submission.graded_by.username|default:"未知" }}</span>
+                    </div>
+                    {% if submission.teacher_comment %}
+                        <div class="previous-comment">
+                            <span class="info-label">上次评语：</span>
+                            <p class="comment-text">{{ submission.teacher_comment }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        <form method="post" class="grading-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="score">得分 <span class="required">*</span></label>
+                <input type="text" id="score" name="score" 
+                       value="{{ submission.score }}"
+                       placeholder="请输入0-100的分数"
+                       required
+                       oninput="var v=this.value.replace(/[^0-9]/g,''); if(v>100)v=100; this.value=v">
+                <small class="form-hint">分数范围：0-100分</small>
+            </div>
+
+            <div class="form-group">
+                <label for="teacher_comment">教师评语</label>
+                <textarea id="teacher_comment" name="teacher_comment" 
+                          rows="5" 
+                          placeholder="请输入对学生作业的评语、改进建议等...">{{ submission.teacher_comment }}</textarea>
+                <small class="form-hint">评语是可选的，但建议给出具体的改进建议</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存批改</button>
+                <a href="{% url 'assignment_submissions' assignment.id %}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .grading-container {
+        max-width: 1200px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .grading-info {
+        display: contents;
+    }
+
+    .info-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+    .info-card h4 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        color: #333;
+        font-size: 16px;
+        border-bottom: 1px solid #e9ecef;
+        padding-bottom: 10px;
+    }
+
+    .info-row {
+        display: flex;
+        margin-bottom: 10px;
+    }
+
+    .info-label {
+        color: #666;
+        width: 100px;
+        flex-shrink: 0;
+    }
+
+    .info-value {
+        color: #333;
+        font-weight: 500;
+    }
+
+    .info-value .score {
+        font-size: 18px;
+        color: #4CAF50;
+    }
+
+    .status-badge {
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .status-badge.completed {
+        background: #e8f5e9;
+        color: #4CAF50;
+    }
+
+    .status-badge.pending {
+        background: #fff3e0;
+        color: #ff9800;
+    }
+
+    .assignment-requirements {
+        margin-top: 10px;
+        padding: 10px;
+        background: white;
+        border-radius: 4px;
+        white-space: pre-wrap;
+        font-size: 14px;
+        color: #333;
+    }
+
+    .submission-content-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+    .submission-content-card h4 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        color: #333;
+    }
+
+    .submission-content {
+        padding: 15px;
+        background: white;
+        border-radius: 4px;
+        white-space: pre-wrap;
+        max-height: 300px;
+        overflow-y: auto;
+        font-size: 14px;
+    }
+
+    .ai-review-card {
+        padding: 20px;
+        border-radius: 8px;
+        border: 2px solid;
+    }
+
+    .ai-review-card.ai-passed {
+        background: #e8f5e9;
+        border-color: #4CAF50;
+    }
+
+    .ai-review-card.ai-failed {
+        background: #ffebee;
+        border-color: #f44336;
+    }
+
+    .ai-review-card.ai-error {
+        background: #fff3e0;
+        border-color: #ff9800;
+    }
+
+    .ai-review-card h4 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .ai-badge {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .ai-badge.ai-passed {
+        background: #4CAF50;
+        color: white;
+    }
+
+    .ai-badge.ai-failed {
+        background: #f44336;
+        color: white;
+    }
+
+    .ai-badge.ai-error {
+        background: #ff9800;
+        color: white;
+    }
+
+    .ai-review-result {
+        padding: 15px;
+        background: white;
+        border-radius: 4px;
+        white-space: pre-wrap;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .ai-review-time {
+        margin-top: 15px;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .previous-comment {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .comment-text {
+        margin: 10px 0 0 0;
+        padding: 10px;
+        background: white;
+        border-radius: 4px;
+        color: #333;
+        line-height: 1.6;
+    }
+
+    .previous-grade {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+    .grading-form {
+        grid-column: span 2;
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #333;
+    }
+
+    .required {
+        color: #f44336;
+    }
+
+    .form-group input[type="text"],
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+    }
+
+    .form-group input[type="text"]:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #2196F3;
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .form-hint {
+        display: block;
+        margin-top: 5px;
+        color: #999;
+        font-size: 12px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 12px 30px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+        border: none;
+        transition: background-color 0.3s;
+    }
+
+    .btn-primary {
+        background: #4CAF50;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #43A047;
+    }
+
+    .btn-secondary {
+        background: #9e9e9e;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #757575;
+    }
+
+    @media (max-width: 768px) {
+        .grading-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .grading-form {
+            grid-column: span 1;
+        }
+    }
+</style>
+{% endblock %}

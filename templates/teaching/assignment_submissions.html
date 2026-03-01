@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+
+{% block title %}作业提交情况 - {{ assignment.title }}{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h2>作业提交情况</h2>
+        <div class="header-info">
+            <span>作业：{{ assignment.title }}</span>
+            <span>发布时间：{{ assignment.start_time|date:"Y-m-d H:i" }}</span>
+            <span>截止时间：{{ assignment.end_time|date:"Y-m-d H:i" }}</span>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="submissions-overview">
+        <div class="overview-card">
+            <h4>提交统计</h4>
+            <div class="overview-stats">
+                <div class="stat-item">
+                    <span class="stat-label">总提交人数</span>
+                    <span class="stat-value">{{ submissions|length }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">已完成人数</span>
+                    <span class="stat-value">{{ submissions|length }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">已批改人数</span>
+                    <span class="stat-value">
+                        {% with graded=0 %}
+                            {% for sub in submissions %}
+                                {% if sub.score > 0 %}{% with graded=graded|add:1 %}{% endwith %}{% endif %}
+                            {% endfor %}
+                            {{ graded }}
+                        {% endwith %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if submissions %}
+        <div class="submissions-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>学生姓名</th>
+                        <th>学号</th>
+                        <th>提交时间</th>
+                        <th>完成状态</th>
+                        <th>AI评判</th>
+                        <th>得分</th>
+                        <th>批改状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for submission in submissions %}
+                        <tr>
+                            <td>{{ submission.student.username }}</td>
+                            <td>{{ submission.student.student_id|default:"未设置" }}</td>
+                            <td>{{ submission.submission_time|date:"Y-m-d H:i:s" }}</td>
+                            <td>
+                                {% if submission.completed %}
+                                    <span class="status-badge completed">已完成</span>
+                                {% else %}
+                                    <span class="status-badge pending">未完成</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if submission.ai_review_status == 'passed' %}
+                                    <span class="status-badge ai-passed">AI通过</span>
+                                {% elif submission.ai_review_status == 'failed' %}
+                                    <span class="status-badge ai-failed">AI未通过</span>
+                                {% elif submission.ai_review_status == 'error' %}
+                                    <span class="status-badge ai-error">AI出错</span>
+                                {% else %}
+                                    <span class="status-badge ai-pending">待评判</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if submission.score > 0 %}
+                                    <span class="score">{{ submission.score }} 分</span>
+                                {% else %}
+                                    <span class="score no-score">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if submission.graded_at %}
+                                    <span class="status-badge graded">已批改</span>
+                                {% else %}
+                                    <span class="status-badge ungraded">待批改</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'grade_submission' submission.id %}" class="btn-sm">
+                                    {% if submission.graded_at %}
+                                        查看/修改批改
+                                    {% else %}
+                                        批改
+                                    {% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="no-content">
+            <p>暂无学生提交作业</p>
+        </div>
+    {% endif %}
+
+    <div class="back-link">
+        <a href="{% url 'assignment_management' %}" class="btn">返回作业列表</a>
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        margin-bottom: 20px;
+    }
+
+    .header-info {
+        margin-top: 10px;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .header-info span {
+        margin-right: 20px;
+    }
+
+    .submissions-overview {
+        margin-bottom: 30px;
+    }
+
+    .overview-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+    .overview-card h4 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        color: #333;
+    }
+
+    .overview-stats {
+        display: flex;
+        gap: 40px;
+    }
+
+    .stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    .stat-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #2196F3;
+    }
+
+    .submissions-table {
+        overflow-x: auto;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    table {
+        width: 100%;
+        min-width: 900px;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #333;
+    }
+
+    tr:hover {
+        background: #f8f9fa;
+    }
+
+    .status-badge {
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .status-badge.completed {
+        background: #e8f5e9;
+        color: #4CAF50;
+    }
+
+    .status-badge.pending {
+        background: #fff3e0;
+        color: #ff9800;
+    }
+
+    .status-badge.graded {
+        background: #e3f2fd;
+        color: #2196F3;
+    }
+
+    .status-badge.ungraded {
+        background: #ffebee;
+        color: #f44336;
+    }
+
+    .status-badge.ai-passed {
+        background: #e8f5e9;
+        color: #4CAF50;
+    }
+
+    .status-badge.ai-failed {
+        background: #ffebee;
+        color: #f44336;
+    }
+
+    .status-badge.ai-error {
+        background: #fff3e0;
+        color: #ff9800;
+    }
+
+    .status-badge.ai-pending {
+        background: #f5f5f5;
+        color: #999;
+    }
+
+    .score {
+        font-weight: bold;
+        color: #4CAF50;
+    }
+
+    .score.no-score {
+        color: #999;
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+        background: #2196F3;
+        color: white;
+        border-radius: 4px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-sm:hover {
+        background: #1976D2;
+    }
+
+    .no-content {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .back-link {
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        background: #607d8b;
+        color: white;
+        border-radius: 4px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn:hover {
+        background: #546e7a;
+    }
+
+    .alert {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+    }
+
+    .alert.success {
+        background: #e8f5e9;
+        color: #4CAF50;
+        border: 1px solid #c8e6c9;
+    }
+
+    .alert.error {
+        background: #ffebee;
+        color: #f44336;
+        border: 1px solid #ffcdd2;
+    }
+</style>
+{% endblock %}

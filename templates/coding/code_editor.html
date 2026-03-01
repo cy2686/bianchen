@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ question.title }} - 代码编辑器{% endblock %}
+
+{% block breadcrumbs %}
+<!-- 面包屑导航 -->
+<div class="breadcrumbs">
+    <a href="{% url 'student_dashboard' %}">首页</a>
+    <span>→</span>
+    <a href="{% url 'main_languages' %}">编程语言</a>
+    <span>→</span>
+    <a href="{% url 'knowledge_points' question.language.id %}">{{ question.language.name }}</a>
+    <span>→</span>
+    <a href="{% url 'question_list' %}">编程题目</a>
+    <span>→</span>
+    <span class="current">{{ question.title }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    h1 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+    }
+    .layout {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 20px;
+    }
+    .panel {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .panel-header {
+        background-color: #2c3e50;
+        color: white;
+        padding: 12px 20px;
+        font-weight: bold;
+    }
+    .panel-content {
+        padding: 20px;
+    }
+    .info-section {
+        margin-bottom: 15px;
+    }
+    .info-section h3 {
+        font-size: 14px;
+        color: #2c3e50;
+        margin-bottom: 8px;
+    }
+    .code-block {
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 13px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        writing-mode: horizontal-tb;
+        direction: ltr;
+    }
+    .tag {
+        display: inline-block;
+        background: #e9ecef;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        margin-right: 8px;
+    }
+    .right-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .editor textarea {
+        width: 100%;
+        min-height: 300px;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 14px;
+        line-height: 1.5;
+        resize: vertical;
+    }
+    .btn-group {
+        margin-top: 15px;
+        display: flex;
+        gap: 10px;
+    }
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+    .btn-submit {
+        background: #3498db;
+        color: white;
+    }
+    .btn-submit:hover {
+        background: #2980b9;
+    }
+    .btn-submit:disabled {
+        background: #95a5a6;
+        cursor: not-allowed;
+    }
+    .btn-hint {
+        background: #9b59b6;
+        color: white;
+    }
+    .btn-hint:hover {
+        background: #8e44ad;
+    }
+    .btn-hint:disabled {
+        background: #95a5a6;
+        cursor: not-allowed;
+    }
+    .result-box {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .result-header {
+        padding: 12px 20px;
+        font-weight: bold;
+        border-bottom: 1px solid #eee;
+    }
+    .result-scroll {
+        padding: 20px;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    .result-content {
+        font-size: 14px;
+        line-height: 1.8;
+        color: #333;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        writing-mode: horizontal-tb;
+        direction: ltr;
+    }
+    .status-pass {
+        color: #27ae60;
+    }
+    .status-fail {
+        color: #e74c3c;
+    }
+    .status-pending {
+        color: #95a5a6;
+    }
+    .hint-box-small {
+        background: white;
+        border-radius: 6px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin: 15px 0;
+    }
+    .hint-header-small {
+        padding: 10px 15px;
+        font-weight: bold;
+        border-bottom: 1px solid #eee;
+        color: #9b59b6;
+        font-size: 13px;
+    }
+    .hint-scroll-small {
+        padding: 15px;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    .hint-content {
+        font-size: 13px;
+        line-height: 1.6;
+        color: #333;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        writing-mode: horizontal-tb;
+        direction: ltr;
+    }
+    .btn-hint-small {
+        width: 100%;
+        padding: 10px 15px;
+        background: #9b59b6;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+    }
+    .btn-hint-small:hover {
+        background: #8e44ad;
+    }
+    .btn-hint-small:disabled {
+        background: #95a5a6;
+        cursor: not-allowed;
+    }
+    .hint-loading {
+        display: none;
+    }
+    .hint-loading.show {
+        display: inline;
+    }
+    .submit-loading {
+        display: none;
+    }
+    .submit-loading.show {
+        display: inline;
+    }
+</style>
+
+<div class="container">
+    <h1>{{ question.title }}</h1>
+    
+    <div class="layout">
+        <div class="panel">
+            <div class="panel-header">题目信息</div>
+            <div class="panel-content">
+                <div class="info-section">
+                    <span class="tag">{{ question.language.name }}</span>
+                    <span class="tag">{{ question.get_difficulty_display }}</span>
+                </div>
+                <div class="info-section">
+                    <h3>题目描述</h3>
+                    <p>{{ question.description }}</p>
+                </div>
+                <div class="info-section">
+                    <h3>示例输入</h3>
+                    <div class="code-block">{{ question.example_input }}</div>
+                </div>
+                <div class="info-section">
+                    <h3>示例输出</h3>
+                    <div class="code-block">{{ question.example_output }}</div>
+                </div>
+                
+                {% if hint_result %}
+                <div class="hint-box-small">
+                    <div class="hint-header-small">💡 解题提示</div>
+                    <div class="hint-scroll-small">
+                        <div class="hint-content">{{ hint_result }}</div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <form method="post" action="/coding/hint/" id="hintForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="question_id" value="{{ question.id }}">
+                    <button type="submit" class="btn btn-hint btn-hint-small" id="hintBtn">
+                        <span class="btn-text">💡 请求提示</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="right-panel">
+            <div class="panel editor">
+                <div class="panel-header">代码编辑器</div>
+                <div class="panel-content">
+                    <form method="post" action="/coding/submit/" id="submitForm">
+                        {% csrf_token %}
+                        <input type="hidden" name="question_id" value="{{ question.id }}">
+                        <select name="language" style="padding: 5px 10px; margin-bottom: 10px;">
+                            {% for lang in languages %}
+                            <option value="{{ lang.id }}" {% if question.language.id == lang.id %}selected{% endif %}>{{ lang.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <textarea name="code" placeholder="在此输入代码...">{{ submitted_code }}</textarea>
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-submit" id="submitBtn">
+                                <span class="btn-text">提交代码</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="result-box">
+                <div class="result-header">
+                    {% if test_result %}
+                        {% if is_correct %}
+                            <span class="status-pass">✓ 测试通过</span>
+                        {% else %}
+                            <span class="status-fail">✗ 测试未通过</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="status-pending">请提交代码进行评判</span>
+                    {% endif %}
+                </div>
+                <div class="result-scroll">
+                    <div class="result-content">
+                        {% if test_result %}
+                            {{ test_result }}
+                            {% if error_result %}
+
+
+{{ error_result }}{% endif %}
+                            {% if feedback_result %}
+
+
+{{ feedback_result }}{% endif %}
+                        {% else %}
+                            <span class="status-pending">提交代码后将显示评判结果</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

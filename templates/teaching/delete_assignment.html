@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}删除作业{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="page-header">
+        <h2>删除作业</h2>
+        <a href="{% url 'assignment_management' %}" class="btn btn-secondary">返回作业管理</a>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-danger text-white">
+            <h3>确认删除</h3>
+        </div>
+        <div class="card-body">
+            <p class="mb-4">您确定要删除以下作业吗？此操作不可恢复。</p>
+            
+            <div class="assignment-info mb-4">
+                <h4>{{ assignment.title }}</h4>
+                <p><strong>描述：</strong>{{ assignment.description|default:"无" }}</p>
+                <p><strong>开始时间：</strong>{{ assignment.start_time|date:"Y-m-d H:i" }}</p>
+                <p><strong>结束时间：</strong>{{ assignment.end_time|date:"Y-m-d H:i" }}</p>
+                <p><strong>关联班级：</strong>{{ assignment.classes.count }} 个</p>
+                <p><strong>题目数量：</strong>{{ assignment.questions.count }} 个</p>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger">确认删除</button>
+                    <a href="{% url 'assignment_management' %}" class="btn btn-secondary">取消</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.assignment-info {
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-radius: 4px;
+    border-left: 4px solid #dc3545;
+}
+
+.assignment-info h4 {
+    margin-bottom: 15px;
+    color: #343a40;
+}
+
+.assignment-info p {
+    margin: 5px 0;
+    color: #6c757d;
+}
+
+.form-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+}
+</style>
+{% endblock %}

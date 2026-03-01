@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}编辑个人资料{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    编辑个人资料
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="form-group mb-3">
+                            <label for="full_name">姓名</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" value="{{ user.first_name }} {{ user.last_name }}" placeholder="请输入姓名">
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="email">邮箱</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}" placeholder="请输入邮箱">
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="phone">手机号</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" value="{{ user.phone }}" placeholder="请输入手机号">
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="programming_level">编程基础水平</label>
+                            <select class="form-control" id="programming_level" name="programming_level">
+                                <option value="">请选择</option>
+                                <option value="beginner" {% if user.programming_level == 'beginner' %}selected{% endif %}>初学者</option>
+                                <option value="intermediate" {% if user.programming_level == 'intermediate' %}selected{% endif %}>中级</option>
+                                <option value="advanced" {% if user.programming_level == 'advanced' %}selected{% endif %}>高级</option>
+                                <option value="expert" {% if user.programming_level == 'expert' %}selected{% endif %}>专家</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label>角色</label>
+                            <input type="text" class="form-control" value="{% if user.role == 'student' %}学生{% elif user.role == 'teacher' %}教师{% elif user.role == 'admin' %}管理员{% endif %}" disabled>
+                        </div>
+                        
+                        {% if user.role == 'student' %}
+                        <div class="form-group mb-3">
+                            <label>学号</label>
+                            <input type="text" class="form-control" value="{{ user.student_id }}" disabled>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>专业</label>
+                            <input type="text" class="form-control" value="{{ user.major }}" disabled>
+                        </div>
+                        {% elif user.role == 'teacher' %}
+                        <div class="form-group mb-3">
+                            <label>工号</label>
+                            <input type="text" class="form-control" value="{{ user.teacher_id }}" disabled>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>院系</label>
+                            <input type="text" class="form-control" value="{{ user.department }}" disabled>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="form-group mb-3">
+                            <label>用户名</label>
+                            <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">保存更改</button>
+                            <a href="{% url 'profile' %}" class="btn btn-secondary">取消</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

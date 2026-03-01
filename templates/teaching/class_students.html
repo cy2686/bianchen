@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ class_obj.name }} - 学生列表{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="page-header">
+        <h2>{{ class_obj.name }} - 学生列表</h2>
+        <a href="{% url 'class_management' %}" class="btn btn-secondary">返回班级管理</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- 添加学生表单 -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h3>添加学生</h3>
+        </div>
+        <div class="card-body">
+            <form method="post" action="{% url 'add_student_to_class' class_obj.id %}">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label for="student_username">学生用户名或学号</label>
+                            <input type="text" class="form-control" id="student_username" name="student_username" 
+                                   placeholder="请输入学生的用户名或学号" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <button type="submit" class="btn btn-primary btn-block">添加学生</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 学生列表 -->
+    {% if students %}
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h3>学生列表 ({{ students|length }}名学生)</h3>
+            </div>
+            <div class="card-body">
+                <div class="student-list">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>学号</th>
+                                <th>用户名</th>
+                                <th>姓名</th>
+                                <th>专业</th>
+                                <th>加入时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in students %}
+                                <tr>
+                                    <td>{{ item.student.student_id|default:"未填写" }}</td>
+                                    <td>{{ item.student.username }}</td>
+                                    <td>{{ item.student.first_name }} {{ item.student.last_name }}</td>
+                                    <td>{{ item.student.major|default:"未填写" }}</td>
+                                    <td>{{ item.date_joined|date:"Y-m-d H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="card">
+            <div class="card-body">
+                <div class="no-content">
+                    <i class="fas fa-user-graduate fa-4x"></i>
+                    <p>该班级暂无学生加入</p>
+                    <p class="text-muted">使用上方的表单添加学生</p>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.student-list {
+    overflow-x: auto;
+}
+
+.no-content {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6c757d;
+}
+
+.no-content i {
+    margin-bottom: 20px;
+    color: #ced4da;
+}
+
+.no-content p {
+    font-size: 18px;
+    margin: 0;
+}
+
+.no-content p.text-muted {
+    font-size: 14px;
+    margin-top: 10px;
+    color: #adb5bd;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+    }
+    
+    .form-row .col-md-8,
+    .form-row .col-md-4 {
+        margin-bottom: 15px;
+    }
+}
+</style>
+{% endblock %}

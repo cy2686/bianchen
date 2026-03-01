@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}教学资源管理{% endblock %}
+
+{% block content %}
+<style>
+.resource-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.resource-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.resource-header h2 {
+    color: #4a6cf7;
+    margin: 0;
+}
+
+.resource-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.resource-item {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: transform 0.2s;
+}
+
+.resource-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+}
+
+.resource-type {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.resource-type.video { background: #e3f2fd; color: #1976d2; }
+.resource-type.document { background: #f3e5f5; color: #7b1fa2; }
+.resource-type.courseware { background: #fff3e0; color: #f57c00; }
+.resource-type.other { background: #e8f5e9; color: #388e3c; }
+
+.resource-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.resource-desc {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 15px;
+}
+
+.resource-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #999;
+}
+
+.resource-actions a {
+    margin-left: 10px;
+    color: #666;
+    text-decoration: none;
+}
+
+.resource-actions a:hover {
+    color: #4a6cf7;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+}
+
+.empty-state i {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+</style>
+
+<div class="resource-container">
+    <div class="resource-header">
+        <h2>📚 教学资源管理</h2>
+        <a href="{% url 'upload_resource' %}" class="btn btn-primary">+ 上传资源</a>
+    </div>
+
+    {% if resources %}
+    <div class="resource-list">
+        {% for resource in resources %}
+        <div class="resource-item">
+            <span class="resource-type {{ resource.resource_type }}">{{ resource.get_resource_type_display }}</span>
+            <div class="resource-title">{{ resource.title }}</div>
+            <div class="resource-desc">{{ resource.description|truncatechars:80 }}</div>
+            <div class="resource-meta">
+                <span>{{ resource.created_at|date:"Y-m-d" }}</span>
+                <div class="resource-actions">
+                    {% if resource.external_url %}
+                    <a href="{{ resource.external_url }}" target="_blank">查看</a>
+                    {% elif resource.file %}
+                    <a href="{{ resource.file.url }}" target="_blank">下载</a>
+                    {% endif %}
+                    <a href="{% url 'delete_resource' resource.id %}" onclick="return confirm('确定删除？')">删除</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-folder-open"></i>
+        <p>暂无上传的教学资源</p>
+        <a href="{% url 'upload_resource' %}" class="btn btn-primary">上传第一个资源</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

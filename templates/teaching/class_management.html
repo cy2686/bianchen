@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}班级管理{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h2>班级管理</h2>
+        <a href="{% url 'create_class' %}" class="btn">创建新班级</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if classes %}
+        <div class="class-list">
+            {% for class in classes %}
+                <div class="class-card">
+                    <div class="class-header">
+                        <h3>{{ class.name }}</h3>
+                        <span class="student-count">{{ class.students.count }} 人</span>
+                    </div>
+                    <p>创建时间: {{ class.created_at|date:"Y-m-d" }}</p>
+                    <p>作业数量: {{ class.assignments.count }} 份</p>
+                    <div class="class-actions">
+                        <a href="{% url 'class_students' class.id %}" class="btn-sm">
+                            <i class="fas fa-users"></i> 查看学生
+                        </a>
+                        <a href="{% url 'class_statistics' class.id %}" class="btn-sm statistics">
+                            <i class="fas fa-chart-bar"></i> 统计分析
+                        </a>
+                        <a href="{% url 'edit_class' class.id %}" class="btn-sm">编辑</a>
+                        <form action="{% url 'delete_class' class.id %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-sm danger" onclick="return confirm('确定要删除这个班级吗？')">删除</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-content">
+            <div class="no-content-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <h3>暂无班级</h3>
+            <p>您尚未创建任何班级</p>
+            <a href="{% url 'create_class' %}" class="btn">创建第一个班级</a>
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .page-header h2 {
+        margin: 0;
+        color: #333;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .class-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+    }
+
+    .class-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .class-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    .class-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .class-header h3 {
+        margin: 0;
+        color: #333;
+        font-size: 18px;
+    }
+
+    .student-count {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .class-card p {
+        margin: 8px 0;
+        color: #666;
+        font-size: 14px;
+    }
+
+    .class-actions {
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        color: white;
+        background: #2196F3;
+        transition: opacity 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-sm:hover {
+        opacity: 0.9;
+    }
+
+    .btn-sm.statistics {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+
+    .btn-sm.danger {
+        background: #f44336;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+    }
+
+    .btn-sm.danger:hover {
+        background: #e53935;
+    }
+
+    .no-content {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+
+    .no-content-icon {
+        font-size: 60px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+
+    .no-content h3 {
+        margin: 0 0 10px;
+        color: #333;
+    }
+
+    .no-content p {
+        color: #999;
+        margin-bottom: 30px;
+    }
+
+    .alert {
+        padding: 15px 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+    }
+
+    .alert.success {
+        background: #e8f5e9;
+        color: #4CAF50;
+        border: 1px solid #c8e6c9;
+    }
+
+    .alert.error {
+        background: #ffebee;
+        color: #f44336;
+        border: 1px solid #ffcdd2;
+    }
+
+    .alert.warning {
+        background: #fff3e0;
+        color: #ff9800;
+        border: 1px solid #ffe0b2;
+    }
+</style>
+{% endblock %}

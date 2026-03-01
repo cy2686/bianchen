@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}主要编程语言 - 学习平台{% endblock %}
+
+{% block breadcrumbs %}
+<!-- 面包屑导航 -->
+<div class="breadcrumbs">
+    <a href="{% url 'student_dashboard' %}">首页</a>
+    <span>→</span>
+    <span class="current">编程语言</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2 class="text-center mb-5">选择编程语言开始学习</h2>
+    
+    <div class="languages-container">
+        {% for language in languages %}
+        <div class="language-card">
+            <div class="language-icon">
+                {% if language.name == 'Python' %}
+                    <i class="fab fa-python fa-4x"></i>
+                {% elif language.name == 'Java' %}
+                    <i class="fab fa-java fa-4x"></i>
+                {% elif language.name == 'C++' or language.name == 'C' %}
+                    <i class="fas fa-code fa-4x"></i>
+                {% else %}
+                    <i class="fas fa-laptop-code fa-4x"></i>
+                {% endif %}
+            </div>
+            <h3>{{ language.name }}</h3>
+            <p class="language-description">
+                {{ language.description|default:"探索" }} {{ language.name }} 的丰富知识点，按照难度等级逐步学习。
+            </p>
+            <a href="{% url 'knowledge_points' language.id %}" class="btn btn-primary">开始学习</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.languages-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.language-card {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-top: 4px solid #667eea;
+}
+
+.language-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+{% for language in languages %}
+{% if language.name == 'Python' %}
+.language-card:nth-child({{ forloop.counter }}) {
+    border-top-color: #3776ab;
+}
+{% elif language.name == 'Java' %}
+.language-card:nth-child({{ forloop.counter }}) {
+    border-top-color: #007396;
+}
+{% elif language.name == 'C++' or language.name == 'C' %}
+.language-card:nth-child({{ forloop.counter }}) {
+    border-top-color: #00599c;
+}
+{% else %}
+.language-card:nth-child({{ forloop.counter }}) {
+    border-top-color: #667eea;
+}
+{% endif %}
+{% endfor %}
+
+.language-icon {
+    margin-bottom: 20px;
+    padding: 20px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+{% for language in languages %}
+{% if language.name == 'Python' %}
+.language-card:nth-child({{ forloop.counter }}) .language-icon {
+    background-color: rgba(55, 118, 171, 0.1);
+    color: #3776ab;
+}
+{% elif language.name == 'Java' %}
+.language-card:nth-child({{ forloop.counter }}) .language-icon {
+    background-color: rgba(0, 115, 150, 0.1);
+    color: #007396;
+}
+{% elif language.name == 'C++' or language.name == 'C' %}
+.language-card:nth-child({{ forloop.counter }}) .language-icon {
+    background-color: rgba(0, 89, 156, 0.1);
+    color: #00599c;
+}
+{% else %}
+.language-card:nth-child({{ forloop.counter }}) .language-icon {
+    background-color: rgba(102, 126, 234, 0.1);
+    color: #667eea;
+}
+{% endif %}
+{% endfor %}
+
+.language-card h3 {
+    font-size: 24px;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.language-description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.language-card .btn {
+    padding: 10px 25px;
+    border-radius: 25px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.language-card .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+    .languages-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .language-card {
+        padding: 20px;
+    }
+}
+</style>
+{% endblock %}

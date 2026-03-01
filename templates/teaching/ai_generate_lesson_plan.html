@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}AI教案生成{% endblock %}
+
+{% block content %}
+<style>
+.ai-gen-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.ai-gen-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.ai-gen-card h2 {
+    color: #4a6cf7;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #4a6cf7;
+}
+
+.btn-generate {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.btn-generate:hover {
+    transform: translateY(-2px);
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    display: none;
+}
+
+.loading.show {
+    display: block;
+}
+
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.result-area {
+    margin-top: 30px;
+    display: none;
+}
+
+.result-area.show {
+    display: block;
+}
+
+.lesson-result {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.btn-back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #666;
+    text-decoration: none;
+}
+
+.btn-back:hover {
+    color: #4a6cf7;
+}
+</style>
+
+<a href="{% url 'teacher_dashboard' %}" class="btn-back">← 返回教师中心</a>
+
+<div class="ai-gen-container">
+    <div class="ai-gen-card">
+        <h2>📋 AI教案生成</h2>
+        <p class="subtitle">输入课程信息，AI生成完整教案</p>
+        
+        <form id="genForm">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>课程名称 *</label>
+                <input type="text" name="course_name" required placeholder="例如：Python程序设计">
+            </div>
+            
+            <div class="form-group">
+                <label>教学主题 *</label>
+                <input type="text" name="topic" required placeholder="例如：列表与元组">
+            </div>
+            
+            <div class="form-group">
+                <label>课时长度</label>
+                <select name="duration">
+                    <option value="1小时">1小时</option>
+                    <option value="2小时" selected>2小时</option>
+                    <option value="3小时">3小时</option>
+                    <option value="4小时">4小时</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>学生水平</label>
+                <select name="student_level">
+                    <option value="beginner" selected>初学者</option>
+                    <option value="intermediate">有一定基础</option>
+                    <option value="advanced">高级</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn-generate">📝 生成教案</button>
+        </form>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>AI正在编写教案，请稍候...</p>
+        </div>
+        
+        <div class="result-area" id="resultArea">
+            <h4>生成的教案：</h4>
+            <div class="lesson-result" id="lessonResult"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('genForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    var formData = new FormData(this);
+    
+    document.getElementById('loading').classList.add('show');
+    document.getElementById('resultArea').classList.remove('show');
+    
+    fetch('{% url "ai_generate_lesson_plan" %}', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('loading').classList.remove('show');
+        
+        if (data.success) {
+            document.getElementById('lessonResult').innerHTML = data.lesson_plan;
+            document.getElementById('resultArea').classList.add('show');
+        } else {
+            alert('生成失败: ' + data.error);
+        }
+    })
+    .catch(error => {
+        document.getElementById('loading').classList.remove('show');
+        alert('请求失败: ' + error);
+    });
+});
+</script>
+{% endblock %}

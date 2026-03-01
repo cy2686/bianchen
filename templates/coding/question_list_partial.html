@@ -1,0 +1,16 @@
+{% for question in questions %}
+    <div class="question-card">
+        <h3>
+            <a href="{% url 'coding_page' question.id %}">
+                {{ question.title }}
+            </a>
+        </h3>
+        <div class="question-meta">
+            <span>语言：{{ question.language.name }}</span>
+            <span>难度：{{ question.get_difficulty_display }}</span>
+        </div>
+        <p class="question-desc">{{ question.description|truncatechars:100 }}</p>
+    </div>
+{% empty %}
+    <p>没有找到符合条件的题目</p>
+{% endfor %}

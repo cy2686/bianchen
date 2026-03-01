@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}首页 - 编程学习平台{% endblock %}
+
+{% block content %}
+    <div class="home-container">
+        <h2>欢迎回来，{{ user.username }}（{{ user.get_role_display }}）</h2>
+        
+        <!-- 编程练习入口 -->
+        <div style="margin: 2rem 0;">
+            <a href="{% url 'question_list' %}" class="btn" style="display: inline-block; width: auto; padding: 0.8rem 2rem;">
+                进入编程练习
+            </a>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>学习进度</h3>
+                <p>已完成 0 个知识点</p>
+            </div>
+            <div class="stat-card">
+                <h3>编程练习</h3>
+                <p>已提交 0 次代码</p>
+            </div>
+            <div class="stat-card">
+                <h3>待完成任务</h3>
+                <p>0 个未完成作业</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}
